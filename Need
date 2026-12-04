@@ -1,0 +1,20 @@
+CREATE TABLE Roles (
+    id_role INT PRIMARY KEY IDENTITY(1,1),
+    role_name VARCHAR(50) NOT NULL -- 'Клиент', 'Кассир', 'Администратор'
+);
+
+INSERT INTO Roles (role_name) VALUES ('Клиент'), ('Кассир'), ('Администратор');
+//нужно так
+-- Добавляем поле id_role в таблицу Customers (Клиенты)
+ALTER TABLE Customers 
+ADD id_role INT DEFAULT 1; -- По умолчанию все новые пользователи - 'Клиент'
+
+-- Связываем её с таблицей Roles (внешний ключ)
+ALTER TABLE Customers
+ADD CONSTRAINT FK_Customers_Roles FOREIGN KEY (id_role) REFERENCES Roles(id_role);
+-- Пароль лучше хранить в зашифрованном виде, но для учебы можно и так
+INSERT INTO Customers (full_name, phone, email, id_role) 
+VALUES 
+('Иван Иванов', '111', 'client@mail.ru', 1), -- Клиент
+('Петр Петров', '222', 'cashier@mail.ru', 2), -- Кассир
+('Сидор Сидоров', '333', 'admin@mail.ru', 3); -- Админ
