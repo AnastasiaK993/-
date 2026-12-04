@@ -18,3 +18,77 @@ VALUES
 ('Иван Иванов', '111', 'client@mail.ru', 1), -- Клиент
 ('Петр Петров', '222', 'cashier@mail.ru', 2), -- Кассир
 ('Сидор Сидоров', '333', 'admin@mail.ru', 3); -- Админ
+;lmdvs;lmsdelv
+
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'Coliseum')
+BEGIN
+    CREATE DATABASE Coliseum;
+END
+GO
+
+USE Coliseum;
+GO
+
+CREATE TABLE Roles (
+    id_role INT PRIMARY KEY IDENTITY(1,1),
+    role_name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Customers (
+    id_customer INT PRIMARY KEY IDENTITY(1,1),
+    full_name VARCHAR(255) NOT NULL,
+    phone VARCHAR(20),
+    email VARCHAR(100),
+    password_hash VARCHAR(255), 
+    id_role INT DEFAULT 1,
+    FOREIGN KEY (id_role) REFERENCES Roles(id_role)
+);
+
+CREATE TABLE Movies (
+    id_movie INT PRIMARY KEY IDENTITY(1,1),
+    title VARCHAR(255) NOT NULL,
+    genre VARCHAR(100),
+    duration_min INT,
+    age_rating VARCHAR(10),
+    description TEXT,
+    poster_url VARCHAR(500) 
+);
+
+CREATE TABLE Halls (
+    id_hall INT PRIMARY KEY IDENTITY(1,1),
+    name VARCHAR(50) NOT NULL,
+    hall_type VARCHAR(50)
+);
+
+CREATE TABLE Seats (
+    id_seat INT PRIMARY KEY IDENTITY(1,1),
+    id_hall INT,
+    row_number INT NOT NULL,
+    seat_number INT NOT NULL,
+    seat_type VARCHAR(50) DEFAULT 'Стандарт', 
+    FOREIGN KEY (id_hall) REFERENCES Halls(id_hall)
+);
+
+CREATE TABLE Sessions (
+    id_session INT PRIMARY KEY IDENTITY(1,1),
+    id_movie INT,
+    id_hall INT,
+    start_time DATETIME NOT NULL,
+    price DECIMAL(10, 2),
+    FOREIGN KEY (id_movie) REFERENCES Movies(id_movie),
+    FOREIGN KEY (id_hall) REFERENCES Halls(id_hall)
+);
+
+CREATE TABLE Tickets (
+    id_ticket INT PRIMARY KEY IDENTITY(1,1),
+    id_session INT,
+    id_customer INT,
+    id_seat INT,
+    purchase_date DATETIME DEFAULT GETDATE(),
+    status VARCHAR(50) DEFAULT 'Оплачен',
+    FOREIGN KEY (id_session) REFERENCES Sessions(id_session),
+    FOREIGN KEY (id_customer) REFERENCES Customers(id_customer),
+    FOREIGN KEY (id_seat) REFERENCES Seats(id_seat)
+);
+GO
+
